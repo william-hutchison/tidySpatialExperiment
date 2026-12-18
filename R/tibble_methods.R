@@ -43,18 +43,13 @@ as_tibble.SpatialExperiment <- function(x, ...,
             multiple = "first"
         ) |>
   
-        # Attach reduced dimensions
-        when(
-
-            # Only if I have reduced dimensions and special datasets
-            ncol(x@int_colData@listData$reducedDims) > 0 ~ 
-                (.) |> 
-                    cbind(special_datasets_to_tibble(x, ...)
-            ),
-
-            # Otherwise skip
-            ~ (.)
-        )
+        # Attach reduced dimensions, only if I have reduced dimensions and special datasets
+        (\(.x) {
+            if (ncol(x@int_colData@listData$reducedDims) > 0)
+                cbind(.x, special_datasets_to_tibble(x, ...))
+            else
+                .x
+        })()
 }
 
 #' @name glimpse

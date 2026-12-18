@@ -59,22 +59,17 @@ get_abundance_sc_wide <- function(.data, features = NULL, all = FALSE,
     assays(.data) |>
         as.list() |>
         pluck(assay) |>
-        when(
-            variable_genes |>
-              is.null() |>
-              lapply(`!`) |>
-              unlist() ~ 
-                (.)[variable_genes, , drop = FALSE],
-            features |>
-                is.null() |>
-                lapply(`!`) |>
-                unlist() ~ 
-                (.)[features, , drop = FALSE],
-            ~ stop(
-                "It is not convenient to extract all genes, you should have either variable features
-                or feature list to extract"
-            )
-        ) |>
+        (\(.x) {
+            if (!is.null(variable_genes))
+                .x[variable_genes, , drop = FALSE]
+            else if (!is.null(features))
+                .x[features, , drop = FALSE]
+            else
+                stop(
+                    "It is not convenient to extract all genes, you should have either variable features
+                    or feature list to extract"
+                )
+        })() |>
         as.matrix() |>
         t() |>
         as_tibble() |>
@@ -118,7 +113,6 @@ setMethod("cbind", "SpatialExperiment", function(..., deparse.level = 1) {
 #'
 #' @importFrom tidyr pivot_longer
 #' @importFrom tibble as_tibble
-#' @importFrom purrr when
 #' @importFrom purrr map2
 #' @importFrom purrr reduce
 #' @importFrom dplyr full_join
@@ -183,23 +177,17 @@ get_abundance_sc_long <- function(.data, features = NULL, all = FALSE, exclude_z
         # Take active assay
         purrr::map2(assay_names, function(x, y) {
             x <- 
-                x |>
-                    when(
-                        variable_genes |> 
-                            is.null() |> 
-                            lapply(`!`) ~ 
-                            x[variable_genes, , drop = FALSE],
-                        features |>
-                            is.null() |> 
-                            lapply(`!`) |> 
-                            unlist() ~ 
-                            x[toupper(rownames(x)) %in% toupper(features), , drop = FALSE],
-                        all ~ x,
-                        ~ stop(
-                            "It is not convenient to extract all genes, you should have either 
-                            variable features or feature list to extract"
-                        )
-                    ) |>
+                (if (!is.null(variable_genes))
+                    x[variable_genes, , drop = FALSE]
+                else if (!is.null(features))
+                    x[toupper(rownames(x)) %in% toupper(features), , drop = FALSE]
+                else if (all)
+                    x
+                else
+                    stop(
+                        "It is not convenient to extract all genes, you should have either 
+                        variable features or feature list to extract"
+                    )) |>
                     as.matrix() |>
                     DataFrame() |>
                     tibble::as_tibble(rownames = ".feature")

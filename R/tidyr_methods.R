@@ -13,7 +13,6 @@
 #' @importFrom rlang quo_name 
 #' @importFrom rlang enquo 
 #' @importFrom purrr reduce
-#' @importFrom purrr when
 #' @importFrom purrr imap
 #' @importFrom purrr pluck
 #' @importFrom methods is
