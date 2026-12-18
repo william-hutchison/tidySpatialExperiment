@@ -22,10 +22,11 @@ jobs:
       fail-fast: ${{ false }}
       matrix:
         config:
+        # Bioc release: DropletUtils is currently not available on Bioc devel
         - os: ubuntu-latest
-          bioc: devel
+          bioc: release
           r: auto
-          cont: ghcr.io/bioconductor/bioconductor_docker:devel
+          cont: ghcr.io/bioconductor/bioconductor_docker:RELEASE_3_24
           rspm: ~
         - os: macOS-latest
           bioc: release
