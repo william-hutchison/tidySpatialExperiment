@@ -161,8 +161,14 @@ mutate.SpatialExperiment <- function(.data, ...) {
 left_join.SpatialExperiment <- function(x, y, by = NULL, copy = FALSE, suffix = c(".x", ".y"), 
                                         ...) {
     
+    # Columns used for joining: `by` if given, otherwise all columns of y
+    join_columns <- colnames(y)
+    if (!is.null(by)) {
+        join_columns <- by
+    }
+
     # Deprecation of special column names
-    if (is_sample_feature_deprecated_used(x, if (!is.null(by)) by else colnames(y))) {
+    if (is_sample_feature_deprecated_used(x, join_columns)) {
         x <- ping_old_special_column_into_metadata(x)
     }
 
@@ -223,8 +229,14 @@ left_join.SpatialExperiment <- function(x, y, by = NULL, copy = FALSE, suffix = 
 inner_join.SpatialExperiment <- function(x, y, by = NULL, copy = FALSE, suffix = c(".x", ".y"), 
                                          ...) {
   
+    # Columns used for joining: `by` if given, otherwise all columns of y
+    join_columns <- colnames(y)
+    if (!is.null(by)) {
+        join_columns <- by
+    }
+
     # Deprecation of special column names
-    if (is_sample_feature_deprecated_used(x, if (!is.null(by)) by else colnames(y)) ) {
+    if (is_sample_feature_deprecated_used(x, join_columns)) {
         x <- ping_old_special_column_into_metadata(x)
     }        
 
@@ -301,8 +313,14 @@ inner_join.SpatialExperiment <- function(x, y, by = NULL, copy = FALSE, suffix =
 right_join.SpatialExperiment <- function(x, y, by = NULL, copy = FALSE, suffix = c(".x", ".y"),
                                          ...) {
 
+    # Columns used for joining: `by` if given, otherwise all columns of y
+    join_columns <- colnames(y)
+    if (!is.null(by)) {
+        join_columns <- by
+    }
+
     # Deprecation of special column names
-    if (is_sample_feature_deprecated_used(x, if (!is.null(by)) by else colnames(y)) ) {
+    if (is_sample_feature_deprecated_used(x, join_columns)) {
         x <- ping_old_special_column_into_metadata(x)
     }
 
