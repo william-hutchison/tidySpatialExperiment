@@ -161,8 +161,14 @@ mutate.SpatialExperiment <- function(.data, ...) {
 left_join.SpatialExperiment <- function(x, y, by = NULL, copy = FALSE, suffix = c(".x", ".y"), 
                                         ...) {
     
+    # Columns used for joining: `by` if given, otherwise all columns of y
+    join_columns <- colnames(y)
+    if (!is.null(by)) {
+        join_columns <- by
+    }
+
     # Deprecation of special column names
-    if (is_sample_feature_deprecated_used(x, when(by, !is.null(.) ~ by, ~ colnames(y)))) {
+    if (is_sample_feature_deprecated_used(x, join_columns)) {
         x <- ping_old_special_column_into_metadata(x)
     }
 
@@ -223,8 +229,14 @@ left_join.SpatialExperiment <- function(x, y, by = NULL, copy = FALSE, suffix = 
 inner_join.SpatialExperiment <- function(x, y, by = NULL, copy = FALSE, suffix = c(".x", ".y"), 
                                          ...) {
   
+    # Columns used for joining: `by` if given, otherwise all columns of y
+    join_columns <- colnames(y)
+    if (!is.null(by)) {
+        join_columns <- by
+    }
+
     # Deprecation of special column names
-    if (is_sample_feature_deprecated_used(x, when(by, !is.null(.) ~ by, ~ colnames(y))) ) {
+    if (is_sample_feature_deprecated_used(x, join_columns)) {
         x <- ping_old_special_column_into_metadata(x)
     }        
 
@@ -301,8 +313,14 @@ inner_join.SpatialExperiment <- function(x, y, by = NULL, copy = FALSE, suffix =
 right_join.SpatialExperiment <- function(x, y, by = NULL, copy = FALSE, suffix = c(".x", ".y"),
                                          ...) {
 
+    # Columns used for joining: `by` if given, otherwise all columns of y
+    join_columns <- colnames(y)
+    if (!is.null(by)) {
+        join_columns <- by
+    }
+
     # Deprecation of special column names
-    if (is_sample_feature_deprecated_used(x, when(by, !is.null(.) ~ by, ~ colnames(y))) ) {
+    if (is_sample_feature_deprecated_used(x, join_columns)) {
         x <- ping_old_special_column_into_metadata(x)
     }
 
@@ -368,29 +386,24 @@ select.SpatialExperiment <- function(.data, ...) {
         .data <- ping_old_special_column_into_metadata(.data)
     }
     
-    .data |>
+    result <-
+        .data |>
         colData() |>
         tibble::as_tibble(rownames = c_(.data)$name) |>
-        select_helper(...) |>
-        when(
-            # If key columns are missing
-            (get_needed_columns(.data) %in% colnames(.)) |>
-                all() |>
-                lapply(`!`) |>
-                unlist() ~ {
-                    message(
-                        "tidySpatialExperiment says: Key columns are missing. A data frame is 
-                        returned for independent data analysis."
-                    )
-                    (.)
-            },
-        
-            # If valid SpatialExperiment meta data
-            ~ {
-                colData(.data) <- (.) |> as_meta_data(.data)
-                .data
-            }
-      )
+        select_helper(...)
+
+    # If key columns are missing
+    if (!all(get_needed_columns(.data) %in% colnames(result))) {
+        message(
+            "tidySpatialExperiment says: Key columns are missing. A data frame is 
+            returned for independent data analysis."
+        )
+        return(result)
+    }
+
+    # If valid SpatialExperiment meta data
+    colData(.data) <- result |> as_meta_data(.data)
+    .data
 }
 
 #' @name sample_n

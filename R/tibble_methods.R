@@ -30,7 +30,8 @@ as_tibble.SpatialExperiment <- function(x, ...,
         colnames(x)
     
     # Convert to tibble
-    x_col_data |> 
+    result <-
+        x_col_data |> 
         tibble::as_tibble() |>
         dplyr::relocate(c_(x)$name) |>
         
@@ -41,20 +42,14 @@ as_tibble.SpatialExperiment <- function(x, ...,
                 tibble::as_tibble(rownames = c_(x)$name), 
             by = c_(x)$name, 
             multiple = "first"
-        ) |>
-  
-        # Attach reduced dimensions
-        when(
-
-            # Only if I have reduced dimensions and special datasets
-            ncol(x@int_colData@listData$reducedDims) > 0 ~ 
-                (.) |> 
-                    cbind(special_datasets_to_tibble(x, ...)
-            ),
-
-            # Otherwise skip
-            ~ (.)
         )
+
+    # Attach reduced dimensions, only if I have reduced dimensions and special datasets
+    if (ncol(x@int_colData@listData$reducedDims) > 0) {
+        result <- result |> cbind(special_datasets_to_tibble(x, ...))
+    }
+
+    result
 }
 
 #' @name glimpse
